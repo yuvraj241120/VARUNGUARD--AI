@@ -1,0 +1,7 @@
+fastapi>=0.110
+uvicorn[standard]
+pandas
+numpy
+scikit-learn
+pydantic>=2
+streamlit>=1.37   # only for streamlit_demo/app.py
