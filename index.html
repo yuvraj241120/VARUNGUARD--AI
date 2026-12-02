@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VARUNGUARD AI – India's Flood Risk Analysis & Prediction</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="amb"><i class="orb o1"></i><i class="orb o2"></i></div>
+<header class="hdr"><div class="hin">
+  <div class="logo"><span class="lem">VG</span><div><div class="lt">VARUNGUARD AI</div><div class="ls">India's Flood Risk Analysis &amp; Prediction</div></div></div>
+  <div class="sw"><span class="sl">Season</span><div class="pills" id="sp"></div></div>
+  <div class="sw"><span class="sl">Warning ≥ <b id="thv">60</b></span><input type="range" id="th" min="30" max="90" value="60"></div>
+  <div class="sw"><span class="sl">Year</span><select class="sin" id="ysel"></select><span class="sl" id="livechip"></span></div><nav class="nav" id="nav"></nav><button class="sbt" id="fsb" title="Full screen">⛶ Full screen</button>
+</div></header>
+
+<section class="sec first" id="overview">
+  <div class="sh"><span class="stag">Risk overview</span><h2>India Flood Risk Dashboard</h2><p id="ovsub"></p></div>
+  <div class="kg" id="kpis"></div>
+  <div id="banner" class="banner"></div>
+  <div class="cc mt"><div class="ch"><span class="ct">Early-warning alerts</span> <button class="sbt" style="float:right" id="rep">Download risk report</button></div><div id="alerts"></div></div>
+  <div class="row mt"><div class="cc lg"><div class="ch"><span class="ct">Ten districts with the highest risk score</span></div><div class="cw"><canvas id="c1"></canvas></div></div>
+    <div class="cc"><div class="ch"><span class="ct">Districts by risk level</span></div><div class="cw"><canvas id="c2"></canvas></div></div></div>
+</section>
+
+<section class="sec" id="districts">
+  <div class="sh"><span class="stag">District analysis</span><h2>District Risk Data</h2><p>Click any row for the full district report.</p></div>
+  <div class="sctrl"><input class="sin" id="q" placeholder="Search district or state"><div class="sbts" id="sbts"></div></div>
+  <div class="tw"><table class="dt" id="tbl"></table></div>
+</section>
+
+<section class="sec" id="map">
+  <div class="sh"><span class="stag">Geographic visualization</span><h2>India Flood-Risk Map</h2><p>Hover over a state to see its details, or click it.</p></div>
+  <div class="ml"><div class="ms"><div class="mcl">Legend</div><div id="leg"></div><div class="note" id="geonote">Loading state boundaries...</div><div class="mi" id="mi"><div class="mph">Click a district on the map</div></div></div>
+  <div class="mbox" id="mbox"><button class="fsm" onclick="fs(document.getElementById('mbox'))">⛶ Full screen</button><div id="lmap" class="lmap"></div></div></div>
+</section>
+
+<section class="sec" id="forecast">
+  <div class="sh"><span class="stag">Predictive analytics</span><h2>Flood Forecast Engine</h2><p>Test a rainfall scenario for every district at once. This is the What-If simulator.</p></div>
+  <div class="cc"><div class="fg">
+    <label>Period<select id="fmon"></select></label>
+    <label>Rainfall change <b id="rv">0%</b><input type="range" id="rain" min="-50" max="300" value="0"></label>
+    <label>Rainy days change <b id="dv">0%</b><input type="range" id="days" min="-50" max="100" value="0"></label>
+    <button class="run" id="run">Run forecast</button></div></div>
+  <div class="kg mt" id="fk"></div>
+  <div class="row mt"><div class="cc lg"><div class="ch"><span class="ct">Scenario risk map</span></div><div id="fmap" class="lmap sm"></div></div>
+    <div class="cc"><div class="ch"><span class="ct">Scenario ranking</span></div><div id="frank"></div></div></div>
+  <div class="cc mt"><div class="ch"><span class="ct">Year-wise outlook: recorded years and forecast</span></div>
+    <div class="fg"><label>District<select id="ydist"></select></label><label>Forecast until<select id="yto"></select></label>
+    <label>Extra rainfall change <b id="yrv">0%</b><input type="range" id="yrain" min="-30" max="50" value="0"></label></div>
+    <div class="yrow"><div class="cw" style="flex:2"><canvas id="yt"></canvas></div><div class="tw" style="flex:1;max-height:230px"><table class="dt" id="ytbl"></table></div></div>
+    <div class="ch mt"><span class="ct">Previous-year comparison</span></div>
+    <div class="fg"><label>Year A<select id="cmpA"></select></label><label>Year B<select id="cmpB"></select></label><button class="run" id="cmpgo">Compare years</button></div>
+    <div class="kg mt" id="cmpk"></div><div class="tw mt" style="max-height:300px"><table class="dt" id="cmpt"></table></div>
+    <p class="note mt">Recorded years use the model score on actual data. Forecast years scale typical monthly conditions by the rainfall trend of past years. Pick any year in the header to see that year on every map and table.</p></div>
+</section>
+
+<section class="sec" id="trends">
+  <div class="sh"><span class="stag">Historical analysis</span><h2>Trends for a District</h2><p><select class="sin" id="dist"></select></p></div>
+  <div class="row"><div class="cc"><div class="ch"><span class="ct">Floods recorded per year</span></div><div class="cw sm"><canvas id="h1"></canvas></div></div>
+    <div class="cc"><div class="ch"><span class="ct">Average rainfall by month (mm)</span></div><div class="cw sm"><canvas id="h2"></canvas></div></div>
+    <div class="cc"><div class="ch"><span class="ct">Total rainfall per year (mm)</span></div><div class="cw sm"><canvas id="h3"></canvas></div></div></div>
+  <div class="row mt"><div class="cc"><div class="ch"><span class="ct">Monsoon risk calendar</span></div><div id="cal" class="cal"></div></div>
+    <div class="cc"><div class="ch"><span class="ct">What drives the risk (model factor weights)</span></div><div id="factors"></div></div></div>
+</section>
+
+<section class="sec" id="patterns">
+  <div class="sh"><span class="stag">Pattern analysis</span><h2>Flood Patterns in the Data</h2><p id="patsub"></p></div>
+  <div class="row"><div class="cc"><div class="ch"><span class="ct">How strongly each factor links to floods</span></div><div class="cw"><canvas id="p1"></canvas></div></div>
+    <div class="cc"><div class="ch"><span class="ct">Share of district-months with a flood, by month (%)</span></div><div class="cw"><canvas id="p2"></canvas></div></div>
+    <div class="cc"><div class="ch"><span class="ct">Floods recorded by state</span></div><div class="cw"><canvas id="p3"></canvas></div></div></div>
+  <div class="cc mt"><div id="pins" class="tx"></div></div>
+</section>
+
+<section class="sec" id="history">
+  <div class="sh"><span class="stag">Past flood issues</span><h2>Historical Flood Analysis</h2><p id="cwcsrc"></p></div>
+  <div class="kg" id="ck"></div>
+  <div class="row mt"><div class="cc"><div class="ch"><span class="ct">Human lives lost to floods, per year</span></div><div class="cw"><canvas id="g1"></canvas></div></div>
+    <div class="cc"><div class="ch"><span class="ct">Total flood damage per year (Rs crore, not adjusted for inflation)</span></div><div class="cw"><canvas id="g2"></canvas></div></div></div>
+  <div class="row mt"><div class="cc"><div class="ch"><span class="ct">Area affected per year (million hectares)</span></div><div class="cw"><canvas id="g3"></canvas></div></div>
+    <div class="cc"><div class="ch"><span class="ct">Average lives lost per year, by decade</span></div><div class="cw"><canvas id="g4"></canvas></div></div>
+    <div class="cc"><div class="ch"><span class="ct">Lives lost: trend and next 10 years</span></div><div class="cw"><canvas id="g5"></canvas></div></div></div>
+  <div class="cc mt"><div class="ch"><span class="ct">What the government data shows</span></div><div id="cins" class="tx"></div></div>
+  <div class="sh mt"><span class="stag">Major events</span><h2>Notable Floods</h2><p>Compiled by hand from public reports (NDMA, news). Figures are approximate, so verify them. Edit data/historical_floods.csv.</p></div>
+  <div class="kg" id="hk"></div>
+  <div class="row mt"><div class="cc lg"><div class="ch"><span class="ct">Deaths per event (approx.)</span></div><div class="cw"><canvas id="e1"></canvas></div></div>
+    <div class="cc"><div class="ch"><span class="ct">Events by month</span></div><div class="cw"><canvas id="e2"></canvas></div></div></div>
+  <div class="row mt"><div class="cc"><div class="ch"><span class="ct">Findings from the data</span></div><div id="ins" class="tx"></div></div>
+    <div class="cc lg"><div class="tw"><table class="dt" id="etbl"></table></div></div></div>
+</section>
+
+<section class="sec" id="safety">
+  <div class="sh"><span class="stag">Safety measures</span><h2>Flood Safety &amp; Preparedness</h2><p>What to do at each risk level, and what governments and communities can build.</p></div>
+  <div class="cc"><div class="ch"><span class="ct" id="sfT">Recommended action</span></div><div id="sfLvl" class="tx"></div></div>
+  <div class="sctrl mt"><div class="sbts" id="sfTabs"></div></div><div class="cc" id="sfCol"></div>
+  <div class="cc mt"><span class="ct">Awareness and preparedness</span>
+    <div class="row mt"><div style="flex:1"><div class="ct" style="font-size:.74rem;color:var(--m)">Emergency kit checklist</div><div id="kit" class="tx"></div></div>
+    <div style="flex:1"><div class="ct" style="font-size:.74rem;color:var(--m)">Myths and facts</div><ul class="ul"><li><b>Myth:</b> Flooding only happens near rivers. <b>Fact:</b> Heavy rain can flood cities with poor drainage far from any river.</li><li><b>Myth:</b> Shallow flood water is safe. <b>Fact:</b> Even ankle-deep fast water can sweep a person off their feet.</li><li><b>Myth:</b> The danger ends when the rain stops. <b>Fact:</b> Rivers can keep rising for days downstream, and disease risk grows afterwards.</li></ul></div></div></div>
+  <div class="row mt"><div class="cc"><span class="ct">Structural measures</span><ul class="ul" id="sfStr"></ul></div>
+    <div class="cc"><span class="ct">Non-structural measures</span><ul class="ul" id="sfNon"></ul></div>
+    <div class="cc"><span class="ct">Helplines and alerts</span><ul class="ul" id="sfHelp"></ul><p class="note">Numbers can differ by state. Confirm locally.</p></div></div>
+</section>
+
+<section class="sec" id="science">
+  <div class="sh"><span class="stag">Flood science</span><h2>How VARUNGUARD AI Works</h2><p id="meta"></p></div>
+  <div class="row"><div class="cc"><h3 class="ct">1. Learn from history</h3><p class="tx">Government rainfall records are cleaned, turned into monthly features, and matched with flood events.</p></div>
+    <div class="cc"><h3 class="ct">2. Score the risk</h3><p class="tx">A Random Forest estimates flood probability. It becomes a 0–100 score: Low below 33, Medium to 66, High above.</p></div>
+    <div class="cc"><h3 class="ct">3. Warn and test</h3><p class="tx">Scores above the warning line raise an alert. The forecast engine shows how more rain changes the picture.</p></div></div>
+  <p class="note mt">Decision-support and educational prototype. It does not replace official IMD, CWC or NDMA warnings.</p>
+</section>
+
+<footer class="footer">VARUNGUARD AI</footer>
+
+<div class="mo" id="mo"><div class="modal"><button class="mx" id="mx">✕</button><div id="mb"></div></div></div>
+<script src="/static/app.js"></script>
+<script src="/static/extra.js"></script>
+</body>
+</html>

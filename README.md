@@ -1,15 +1,10 @@
-# VARUNGUARD AI: India's Flood Risk Analysis & Prediction
-B.Tech CSE (AI & ML), AKS University, Satna
+# Government data (put files here)
 
-## Structure
-backend/data_loader.py  govt data -> monthly features + flood labels (synthetic fallback)
-backend/main.py         FastAPI + Random Forest + REST API (/api/meta, predict, map, history, simulate, ranking)
-frontend/index.html     page structure
-frontend/style.css      all styling
-frontend/app.js         dashboard logic (API calls, charts, map, simulator)
-data/                   put govt CSVs here (see data/README.md)
-streamlit_demo/app.py   earlier single-file Streamlit version
-
-## Run
-pip install -r requirements.txt
-py run.py      # starts server + opens Chrome automatically (or double-click run.bat)
+1. data/rainfall/*.csv  -> district-wise DAILY rainfall from IMD / NRSC (Govt. of India)
+   - India-WRIS: https://indiawris.gov.in/wris/#/rainfall  (Rainfall -> District -> download CSV)
+   - Open Government Data: https://data.gov.in  (search "Daily Rainfall IMD GRID MODEL")
+   Needed columns (names matched automatically): District, Date, Actual/Avg Rainfall (mm)
+2. data/flood_events.csv (optional but recommended) -> columns: district,year,month
+   Build it from NDMA / CWC / state disaster-management flood reports.
+   Without it, flood labels are a PROXY (extreme-rainfall rule) - say so in your report.
+Add more districts in backend/data_loader.py (GEO table). Names must match the govt files.
